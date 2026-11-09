@@ -46,3 +46,13 @@ test('invalid titles leave the list empty', () => {
   assert.equal(list.tasks.length, 0);
   assert.equal(list.nextId, 1);
 });
+
+test('renaming a completed task preserves its ID and status', () => {
+  const list = taskList();
+  changeTask(list, { title: 'Letter' });
+  changeTask(list, { id: 1, done: true });
+
+  const [task] = changeTask(list, { id: 1, title: ' Post the letter ' });
+
+  assert.deepEqual(task, { id: 1, title: 'Post the letter', done: true });
+});

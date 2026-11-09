@@ -10,6 +10,7 @@ export const backend = {
   async theme(theme: Theme) {
     updatePreview(data => { data.theme = theme; });
   },
+
   async task(change: TaskChange): Promise<Task[]> {
     return updatePreview(data => changeTask(data, change));
   },

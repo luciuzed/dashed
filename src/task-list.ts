@@ -2,6 +2,7 @@ import type { Task } from './types';
 
 export type TaskChange =
   | { title: string }
+  | { id: number; title: string }
   | { id: number; done: boolean }
   | { id: number; remove: true };
 
@@ -33,6 +34,8 @@ export function changeTask(list: TaskList, change: TaskChange) {
 
   if ('remove' in change) {
     list.tasks = list.tasks.filter(item => item.id !== change.id);
+  } else if ('title' in change) {
+    task.title = taskTitle(change.title);
   } else {
     task.done = change.done;
   }
