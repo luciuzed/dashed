@@ -1,0 +1,138 @@
+* { box-sizing: border-box; }
+
+@font-face {
+  font-family: Geist;
+  src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  font-family: Geist, "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  --numbers: 'JetBrains Mono', Consolas, monospace;
+  --page: #efefeb;
+  --header: #efefeb;
+  --surface: #fbfbf8;
+  --raised: #fff;
+  --panel-line: #d9d9d1;
+  --line: #e3e3dc;
+  --text: #20201d;
+  --muted: #65655f;
+  --subtle: #53534c;
+  --fill: #e9e9e3;
+  --active: #e4e4dd;
+  --strong: #262624;
+  --on-strong: #fbfbf8;
+  --focus: #42423b;
+  --ring-track: #dfdfd7;
+  --clock: #000;
+  --clock-text: var(--on-strong);
+  --clock-muted: #dcdcd1;
+  color: var(--text);
+  background: var(--page);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #171716;
+  --header: #171716;
+  --surface: #222221;
+  --raised: #282827;
+  --panel-line: #383836;
+  --line: #393937;
+  --text: #f0f0eb;
+  --muted: #b3b3a8;
+  --subtle: #c1c1b7;
+  --fill: #30302e;
+  --active: #3c3c39;
+  --strong: #e9e9df;
+  --on-strong: #242420;
+  --focus: #d5d5c7;
+  --ring-track: #3c3c39;
+  --clock: #dcdcd1;
+  --clock-text: #232321;
+  --clock-muted: #4d4d45;
+}
+
+html, body, #app { margin: 0; width: 100%; height: 100%; }
+body { overflow: hidden; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+input, textarea { min-width: 0; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+a { color: inherit; }
+::selection { color: var(--on-strong); background: var(--strong); }
+
+.shell { display: flex; flex-direction: column; height: 100%; }
+.masthead { flex: none; background: var(--header); border-bottom: 1px solid var(--panel-line); }
+.masthead-content {
+  width: min(calc(100% - 64px), 1600px); margin: auto; min-height: 64px; display: flex;
+  justify-content: space-between; align-items: center; gap: 16px;
+}
+.brand { margin: 0; flex: none; }
+.brand img { display: block; }
+.header-actions { display: flex; align-items: center; gap: 7px; }
+
+.board-frame {
+  margin-top: 20px; padding-inline: max(32px, calc((100% - 1600px) / 2)); flex: 1; min-height: 0;
+  overflow: auto; overscroll-behavior: contain;
+}
+.workspace-alert + .board-frame { margin-top: 12px; }
+.board { position: relative; }
+.widget {
+  min-width: 0; display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--panel-line); border-radius: 9px;
+  overflow: hidden;
+}
+
+.widget-body { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
+
+.widget-clock {
+  background: var(--clock); border-color: var(--clock); color: var(--clock-text);
+  --focus: var(--clock-muted);
+  --muted: var(--clock-muted);
+  --fill: #cecec3;
+  --active: #c1c1b6;
+}
+.clock-body {
+  display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 7px;
+  padding: 14px 21px 16px; min-width: 0; overflow: hidden; container-type: inline-size;
+}
+.clock-values { display: flex; align-items: baseline; justify-content: flex-start; gap: 7px; white-space: nowrap; }
+.clock-digits {
+  font-size: clamp(28px, 25cqw, 76px); line-height: 1; font-weight: 400;
+  letter-spacing: -.055em;
+}
+.clock-period { font-size: 12px; color: var(--clock-muted); font-weight: 600; }
+.clock-date { font-size: 13px; line-height: 1.5; color: var(--clock-muted); }
+.numeric, .clock-digits, .metric-value { font-family: var(--numbers); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 720px) {
+  .masthead-content, .workspace-alert { width: calc(100% - 28px); }
+  .masthead-content { min-height: 62px; gap: 6px; }
+  .header-actions { gap: 3px; }
+  .brand img { width: 32px; height: 32px; }
+  .header-icon { width: 31px; height: 34px; }
+  .board-frame { margin-top: 14px; padding-inline: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; }
+}
+
+.board { display: grid; gap: 16px; padding-bottom: 24px; }
+.widget-clock { width: min(100%, 284px); height: 166px; }

@@ -1,0 +1,14 @@
+.local/
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+*.exe
+*.msi
+*.pdb
+*.wixpdb
+*.sqlite3
+*.sqlite3-*
+.env
+.env.*
+*.log
