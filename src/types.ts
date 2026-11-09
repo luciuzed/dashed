@@ -1,6 +1,13 @@
 export type Theme = 'system' | 'light' | 'dark';
 
+export interface Task {
+  id: number;
+  title: string;
+  done: boolean;
+}
+
 export interface Dashboard {
+  tasks: Task[];
   theme: Theme;
 }
 

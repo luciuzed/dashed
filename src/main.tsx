@@ -4,6 +4,7 @@ import { backend } from './backend';
 import { Clock } from './clock';
 import { Icon } from './icons';
 import { Settings } from './settings';
+import { Tasks } from './tasks';
 import { describe, type Dashboard, type Theme } from './types';
 import './style.css';
 
@@ -75,6 +76,15 @@ function Workspace({ data }: { data: Dashboard }) {
       <div class="board">
         <section class="widget widget-clock" data-widget="clock" aria-label="Clock">
           <div class="widget-body"><Clock /></div>
+        </section>
+        <section class="widget widget-tasks" data-widget="tasks" aria-label="Tasks">
+          <div class="widget-header">
+            <div class="widget-label">
+              <Icon name="list" size={16} />
+              <h2>Tasks</h2>
+            </div>
+          </div>
+          <div class="widget-body"><Tasks initial={data.tasks} /></div>
         </section>
       </div>
     </main>

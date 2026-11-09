@@ -1,5 +1,6 @@
 import {
-  Sun, Moon, Settings, X,
+  Sun, Moon, Settings, X, Plus, Trash2, ChevronDown,
+  ListChecks,
 } from 'lucide-preact';
 
 const icons = {
@@ -7,6 +8,10 @@ const icons = {
   moon: Moon,
   settings: Settings,
   close: X,
+  plus: Plus,
+  trash: Trash2,
+  chevron: ChevronDown,
+  list: ListChecks,
 };
 
 export function Icon({ name, size = 17 }: { name: keyof typeof icons; size?: number }) {

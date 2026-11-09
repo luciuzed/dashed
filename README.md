@@ -1,6 +1,6 @@
 # Dashed
 
-A personal dashboard with a local clock. Choose Light, Dark or System in Settings. Your browser remembers your choice.
+A personal dashboard with a local clock and a task list. Choose Light, Dark or System in Settings. Your browser remembers your choice.
 
 Use Node.js 22.18 or later and npm. From this folder, run
 
@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-Open [Dashed](http://127.0.0.1:1420). Run `npm run build` to check the TypeScript and build the app in `dist/`.
+Open [Dashed](http://127.0.0.1:1420). Run `npm test` to check the task list. Run `npm run build` to check the TypeScript and build the app in `dist/`.
 
 ## License
 
