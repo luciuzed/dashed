@@ -1,6 +1,6 @@
 # Dashed
 
-A local clock and date for your dashboard.
+A personal dashboard with a local clock. Choose Light, Dark or System in Settings. Your browser remembers your choice.
 
 Use Node.js 22.18 or later and npm. From this folder, run
 
