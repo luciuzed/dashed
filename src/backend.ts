@@ -1,6 +1,7 @@
+import { editDraft } from './draft';
 import { readPreview, updatePreview } from './preview';
 import { changeTask, type TaskChange } from './task-list';
-import type { Dashboard, Task, Theme } from './types';
+import type { Dashboard, Note, Task, Theme } from './types';
 
 export const backend = {
   async dashboard(): Promise<Dashboard> {
@@ -13,5 +14,12 @@ export const backend = {
 
   async task(change: TaskChange): Promise<Task[]> {
     return updatePreview(data => changeTask(data, change));
+  },
+
+  async draft(text: string, revision: number): Promise<Note> {
+    return updatePreview(data => {
+      data.note = editDraft(data.note, text, revision);
+      return data.note;
+    });
   },
 };

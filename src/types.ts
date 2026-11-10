@@ -6,7 +6,15 @@ export interface Task {
   done: boolean;
 }
 
+export interface Note {
+  text: string;
+  name: string | null;
+  dirty: boolean;
+  revision: number;
+}
+
 export interface Dashboard {
+  note: Note;
   tasks: Task[];
   theme: Theme;
 }

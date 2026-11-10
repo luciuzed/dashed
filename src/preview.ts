@@ -1,3 +1,4 @@
+import { emptyNote } from './draft';
 import type { Dashboard } from './types';
 
 const storageKey = 'dashed.dashboard.preview.v1';
@@ -8,7 +9,7 @@ interface PreviewData extends Dashboard {
 
 export function readPreview(): PreviewData {
   const stored = localStorage.getItem(storageKey);
-  const defaults: PreviewData = { theme: 'dark', tasks: [], nextId: 1 };
+  const defaults: PreviewData = { theme: 'dark', tasks: [], nextId: 1, note: emptyNote() };
   if (!stored) return defaults;
 
   return { ...defaults, ...JSON.parse(stored) };

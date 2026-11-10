@@ -188,6 +188,30 @@ a { color: inherit; }
 .completed:not([open]) summary svg { transform: rotate(-90deg); }
 .completed summary span { margin-left: auto; }
 
+.notes-body { display: flex; flex: 1; min-height: 0; flex-direction: column; }
+.note-toolbar {
+  display: flex; gap: 6px; justify-content: space-between; align-items: center; min-height: 39px;
+  padding: 4px 9px 4px 14px; border-bottom: 1px solid var(--line);
+}
+.note-file { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--subtle); font-size: 12px; }
+.note-file svg { flex: none; }
+.note-file > span:not(.dirty-dot) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dirty-dot { font-size: 8px; line-height: 1; }
+.note-controls { display: flex; align-items: center; gap: 1px; flex: none; }
+.note-controls .button { padding-inline: 6px; font-size: 11px; min-height: 27px; }
+.note-controls .note-save { background: var(--fill); }
+.notes-body textarea {
+  flex: 1; width: 100%; min-height: 38px; background: var(--raised); border: 0; resize: none;
+  padding: 16px; border-radius: 0; line-height: 1.6; font-size: 14px;
+}
+.notes-body textarea:focus-visible { outline-offset: -2px; }
+.note-status {
+  min-height: 29px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 5px 11px 5px 15px; color: var(--muted); border-top: 1px solid var(--line); font-size: 11px;
+}
+.note-status > span:first-child { overflow-wrap: anywhere; }
+.note-status > span:last-child { flex: none; }
+
 .settings {
   width: min(calc(100% - 26px), 520px); color: var(--text); border: 1px solid var(--panel-line);
   background: var(--surface); border-radius: 13px; padding: 0; box-shadow: 0 16px 80px #0003;
@@ -226,7 +250,9 @@ a { color: inherit; }
 .board { display: grid; gap: 16px; padding-bottom: 24px; }
 .widget-clock { width: min(100%, 284px); height: 166px; }
 .widget-tasks { min-height: 310px; }
+.widget-note { min-height: 376px; }
 
 @media (min-width: 760px) {
   .board { grid-template-columns: 284px 1fr; align-items: start; }
+  .widget-note { grid-column: 2; grid-row: 2 / span 2; }
 }

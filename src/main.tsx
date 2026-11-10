@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { backend } from './backend';
 import { Clock } from './clock';
 import { Icon } from './icons';
+import { Notepad } from './notepad';
 import { Settings } from './settings';
 import { Tasks } from './tasks';
 import { describe, type Dashboard, type Theme } from './types';
@@ -85,6 +86,15 @@ function Workspace({ data }: { data: Dashboard }) {
             </div>
           </div>
           <div class="widget-body"><Tasks initial={data.tasks} /></div>
+        </section>
+        <section class="widget widget-note" data-widget="note" aria-label="Notepad">
+          <div class="widget-header">
+            <div class="widget-label">
+              <Icon name="file" size={16} />
+              <h2>Notepad</h2>
+            </div>
+          </div>
+          <div class="widget-body"><Notepad initial={data.note} /></div>
         </section>
       </div>
     </main>
