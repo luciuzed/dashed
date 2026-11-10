@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { backend } from './backend';
 import { CalendarPanel } from './calendar-panel';
 import { Clock } from './clock';
+import { FocusTimer } from './focus-timer';
 import { Icon } from './icons';
 import { Notepad } from './notepad';
 import { Settings } from './settings';
@@ -105,6 +106,15 @@ function Workspace({ data }: { data: Dashboard }) {
             </div>
           </div>
           <div class="widget-body"><CalendarPanel /></div>
+        </section>
+        <section class="widget widget-focus" data-widget="focus" aria-label="Focus timer">
+          <div class="widget-header">
+            <div class="widget-label">
+              <Icon name="timer" size={16} />
+              <h2>Focus timer</h2>
+            </div>
+          </div>
+          <div class="widget-body"><FocusTimer /></div>
         </section>
       </div>
     </main>
