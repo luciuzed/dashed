@@ -2,7 +2,11 @@ import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { backend } from './backend';
 import { Icon } from './icons';
-import { describe, type Note } from './types';
+import { describe, type DocumentAction, type Note } from './types';
+
+const actions: [DocumentAction, string][] = [
+  ['new', 'New'], ['open', 'Open'], ['save', 'Save'], ['saveAs', 'Save As'],
+];
 
 function draftStatus(note: Note, pending: boolean) {
   if (pending) return 'Saving draft…';
@@ -15,6 +19,9 @@ export function Notepad({ initial }: { initial: Note }) {
   const [note, setNote] = useState(initial);
   const [text, setText] = useState(initial.text);
   const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [conflict, setConflict] = useState(false);
+  const locked = useRef(false);
   const latest = useRef(initial.text);
   const stored = useRef(initial);
   const pending = useRef<Promise<Note> | null>(null);
@@ -46,7 +53,7 @@ export function Notepad({ initial }: { initial: Note }) {
 
   useEffect(() => {
     function saveWhenHidden() {
-      if (document.hidden) saveDraft();
+      if (document.hidden && !locked.current) saveDraft();
     }
 
     document.addEventListener('visibilitychange', saveWhenHidden);
@@ -64,6 +71,54 @@ export function Notepad({ initial }: { initial: Note }) {
     timer.current = setTimeout(saveDraft, 500);
   }
 
+  async function file(action: DocumentAction) {
+    if (locked.current) return;
+    const replacing = action === 'new' || action === 'open';
+    const dirty = stored.current.dirty || latest.current !== stored.current.text;
+    const discard = replacing && dirty;
+    if (discard && !window.confirm('Discard the unsaved draft?')) return;
+
+    locked.current = true;
+    setBusy(true);
+    setMessage('');
+    clearTimeout(timer.current);
+    try {
+      // An invalid draft can still be discarded. Wait for any earlier write first.
+      if (discard) await pending.current;
+      else await flush();
+
+      const result = await backend.file(action, stored.current.revision);
+      if (!result) {
+        if (discard) await flush();
+        return;
+      }
+
+      latest.current = result.text;
+      stored.current = result;
+      setText(result.text);
+      setNote(result);
+      setConflict(false);
+      if (action === 'save' || action === 'saveAs') {
+        setMessage('File downloaded');
+      }
+    } catch (error) {
+      const fault = describe(error);
+      setConflict(fault.code === 'document_conflict');
+      setMessage(fault.message);
+      if (discard) await flush().catch(() => {});
+    } finally {
+      locked.current = false;
+      setBusy(false);
+    }
+  }
+
+  function saveShortcut(event: JSX.TargetedKeyboardEvent<HTMLTextAreaElement>) {
+    if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 's') return;
+
+    event.preventDefault();
+    void file(event.shiftKey || conflict ? 'saveAs' : 'save');
+  }
+
   return <div class="notes-body">
     <div class="note-toolbar">
       <div class="note-file" title={name}>
@@ -71,9 +126,16 @@ export function Notepad({ initial }: { initial: Note }) {
         <span>{name}</span>
         {(note.dirty || pendingText) && <span class="dirty-dot" aria-label="Unsaved file">●</span>}
       </div>
+      <div class="note-controls">
+        {actions.map(([action, label]) =>
+          <button class={action === 'save' ? 'button quiet note-save' : 'button quiet'} key={action}
+            onClick={() => file(action)} disabled={busy || (action === 'save' && conflict)}>
+            {label}
+          </button>)}
+      </div>
     </div>
-    <textarea spellcheck={false} aria-label="Notepad text" placeholder="Write a note…"
-      value={text} onInput={input} />
+    <textarea spellcheck={false} readOnly={busy} aria-label="Notepad text" placeholder="Write a note…"
+      value={text} onInput={input} onKeyDown={saveShortcut} />
     <div class="note-status" role="status">
       <span>{status}</span>
       <span><span class="numeric">{count}</span> characters</span>

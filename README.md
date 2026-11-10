@@ -1,6 +1,6 @@
 # Dashed
 
-A personal dashboard with a local clock, a task list and a notepad that saves your draft as you type. Choose Light, Dark or System in Settings. Your browser remembers your choice.
+A personal dashboard with a local clock, a task list and a notepad that saves your draft as you type. Choose Light, Dark or System in Settings. Your browser remembers your choice. Use **Open** to import plain text and **Save** to download the note.
 
 Use Node.js 22.18 or later and npm. From this folder, run
 

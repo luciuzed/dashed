@@ -1,7 +1,8 @@
 import { editDraft } from './draft';
 import { readPreview, updatePreview } from './preview';
+import { previewFile } from './preview-files';
 import { changeTask, type TaskChange } from './task-list';
-import type { Dashboard, Note, Task, Theme } from './types';
+import type { Dashboard, DocumentAction, Note, Task, Theme } from './types';
 
 export const backend = {
   async dashboard(): Promise<Dashboard> {
@@ -21,5 +22,9 @@ export const backend = {
       data.note = editDraft(data.note, text, revision);
       return data.note;
     });
+  },
+
+  file(action: DocumentAction, revision: number): Promise<Note | null> {
+    return previewFile(action, revision);
   },
 };

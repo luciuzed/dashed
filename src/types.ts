@@ -6,6 +6,8 @@ export interface Task {
   done: boolean;
 }
 
+export type DocumentAction = 'new' | 'open' | 'save' | 'saveAs';
+
 export interface Note {
   text: string;
   name: string | null;
