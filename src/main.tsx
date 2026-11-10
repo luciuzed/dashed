@@ -1,6 +1,7 @@
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { backend } from './backend';
+import { CalendarPanel } from './calendar-panel';
 import { Clock } from './clock';
 import { Icon } from './icons';
 import { Notepad } from './notepad';
@@ -95,6 +96,15 @@ function Workspace({ data }: { data: Dashboard }) {
             </div>
           </div>
           <div class="widget-body"><Notepad initial={data.note} /></div>
+        </section>
+        <section class="widget widget-calendar" data-widget="calendar" aria-label="Calendar">
+          <div class="widget-header">
+            <div class="widget-label">
+              <Icon name="calendar" size={16} />
+              <h2>Calendar</h2>
+            </div>
+          </div>
+          <div class="widget-body"><CalendarPanel /></div>
         </section>
       </div>
     </main>

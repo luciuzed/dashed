@@ -1,6 +1,7 @@
 import {
   Sun, Moon, Settings, X, Check, Plus, Pencil,
-  Trash2, ChevronDown, ListChecks, Search, FileText,
+  Trash2, ChevronDown, ChevronLeft, ChevronRight, CalendarDays, ListChecks, Search,
+  FileText,
 } from 'lucide-preact';
 
 const icons = {
@@ -13,6 +14,9 @@ const icons = {
   edit: Pencil,
   trash: Trash2,
   chevron: ChevronDown,
+  left: ChevronLeft,
+  right: ChevronRight,
+  calendar: CalendarDays,
   list: ListChecks,
   search: Search,
   file: FileText,
