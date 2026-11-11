@@ -9,7 +9,7 @@ interface PreviewData extends Dashboard {
 
 export function readPreview(): PreviewData {
   const stored = localStorage.getItem(storageKey);
-  const defaults: PreviewData = { theme: 'dark', tasks: [], nextId: 1, note: emptyNote() };
+  const defaults: PreviewData = { theme: 'dark', tasks: [], layout: [], nextId: 1, note: emptyNote() };
   if (!stored) return defaults;
 
   return { ...defaults, ...JSON.parse(stored) };

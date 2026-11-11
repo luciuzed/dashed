@@ -1,14 +1,11 @@
-import { render } from 'preact';
+import { render, type JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { backend } from './backend';
-import { CalendarPanel } from './calendar-panel';
-import { Clock } from './clock';
-import { FocusTimer } from './focus-timer';
+import { Board } from './board';
 import { Icon } from './icons';
-import { Notepad } from './notepad';
 import { Settings } from './settings';
-import { Tasks } from './tasks';
-import { describe, type Dashboard, type Theme } from './types';
+import { describe, type BuiltInWidgetId, type Dashboard, type Theme } from './types';
+import { useLayoutEditor } from './use-layout-editor';
 import './style.css';
 
 function Brand() {
@@ -41,6 +38,8 @@ function Workspace({ data }: { data: Dashboard }) {
   const [theme, setTheme] = useState(data.theme);
   const [settings, setSettings] = useState(false);
   const [message, setMessage] = useState('');
+  const available: BuiltInWidgetId[] = ['clock', 'tasks', 'note', 'calendar', 'focus'];
+  const editor = useLayoutEditor(data.layout, available, setMessage);
   const color = useAppearance(theme);
   const alternate = color === 'dark' ? 'light' : 'dark';
   const switchLabel = `Switch to ${alternate} mode`;
@@ -54,71 +53,55 @@ function Workspace({ data }: { data: Dashboard }) {
     }
   }
 
-  return <div class="shell">
+  function keyDown(event: JSX.TargetedKeyboardEvent<HTMLDivElement>) {
+    if (event.key === 'Escape' && editor.editing && !settings && !editor.busy) editor.cancel();
+  }
+
+  function headerActions() {
+    if (editor.editing) {
+      return <>
+        <button class="button primary" disabled={editor.busy} onClick={editor.save}>
+          <Icon name="check" size={16} />
+          {editor.saving ? 'Saving…' : 'Done'}
+        </button>
+        <button class="button quiet cancel-edit" onClick={editor.cancel} disabled={editor.busy}>Cancel</button>
+      </>;
+    }
+
+    return <>
+      <button class="icon-button header-icon" aria-label="Edit layout" title="Edit layout" onClick={editor.begin}>
+        <Icon name="move" size={19} />
+      </button>
+      <button class="icon-button header-icon" aria-label={switchLabel} title={switchLabel} onClick={() => appearance(alternate)}>
+        <Icon name={color === 'dark' ? 'sun' : 'moon'} size={19} />
+      </button>
+      <button class="icon-button header-icon" aria-label="Settings" title="Settings" onClick={() => setSettings(true)}>
+        <Icon name="settings" size={19} />
+      </button>
+    </>;
+  }
+
+  return <div class="shell" onKeyDown={keyDown}>
     <header class="masthead">
       <div class="masthead-content">
         <Brand />
-        <div class="header-actions">
-          <button class="icon-button header-icon" aria-label={switchLabel} title={switchLabel}
-            onClick={() => appearance(alternate)}>
-            <Icon name={color === 'dark' ? 'sun' : 'moon'} size={19} />
-          </button>
-          <button class="icon-button header-icon" aria-label="Settings" title="Settings" onClick={() => setSettings(true)}>
-            <Icon name="settings" size={19} />
-          </button>
-        </div>
+        <div class="header-actions">{headerActions()}</div>
       </div>
     </header>
+    {editor.editing && <div class="edit-hint">
+      <span>Drag to move. Pull any border to resize.</span>
+      <div class="edit-actions">
+        <button class="button quiet" onClick={editor.reset} disabled={editor.busy}>Reset arrangement</button>
+      </div>
+    </div>}
     {message && <div class="workspace-alert" role="alert">
       <span>{message}</span>
       <button class="icon-button" aria-label="Dismiss message" onClick={() => setMessage('')}>
         <Icon name="close" />
       </button>
     </div>}
-    <main class="board-frame" aria-label="Dashboard">
-      <div class="board">
-        <section class="widget widget-clock" data-widget="clock" aria-label="Clock">
-          <div class="widget-body"><Clock /></div>
-        </section>
-        <section class="widget widget-tasks" data-widget="tasks" aria-label="Tasks">
-          <div class="widget-header">
-            <div class="widget-label">
-              <Icon name="list" size={16} />
-              <h2>Tasks</h2>
-            </div>
-          </div>
-          <div class="widget-body"><Tasks initial={data.tasks} /></div>
-        </section>
-        <section class="widget widget-note" data-widget="note" aria-label="Notepad">
-          <div class="widget-header">
-            <div class="widget-label">
-              <Icon name="file" size={16} />
-              <h2>Notepad</h2>
-            </div>
-          </div>
-          <div class="widget-body"><Notepad initial={data.note} /></div>
-        </section>
-        <section class="widget widget-calendar" data-widget="calendar" aria-label="Calendar">
-          <div class="widget-header">
-            <div class="widget-label">
-              <Icon name="calendar" size={16} />
-              <h2>Calendar</h2>
-            </div>
-          </div>
-          <div class="widget-body"><CalendarPanel /></div>
-        </section>
-        <section class="widget widget-focus" data-widget="focus" aria-label="Focus timer">
-          <div class="widget-header">
-            <div class="widget-label">
-              <Icon name="timer" size={16} />
-              <h2>Focus timer</h2>
-            </div>
-          </div>
-          <div class="widget-body"><FocusTimer /></div>
-        </section>
-      </div>
-    </main>
-    {settings && <Settings theme={theme} setTheme={appearance} close={() => setSettings(false)} />}
+    <Board data={data} editor={editor} />
+    {settings && <Settings theme={theme} setTheme={appearance} reset={editor.reset} close={() => setSettings(false)} />}
   </div>;
 }
 

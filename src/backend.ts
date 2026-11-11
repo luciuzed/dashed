@@ -2,7 +2,7 @@ import { editDraft } from './draft';
 import { readPreview, updatePreview } from './preview';
 import { previewFile } from './preview-files';
 import { changeTask, type TaskChange } from './task-list';
-import type { Dashboard, DocumentAction, Note, Task, Theme } from './types';
+import type { Dashboard, DocumentAction, Note, Task, Theme, WidgetRect } from './types';
 
 export const backend = {
   async dashboard(): Promise<Dashboard> {
@@ -11,6 +11,10 @@ export const backend = {
 
   async theme(theme: Theme) {
     updatePreview(data => { data.theme = theme; });
+  },
+
+  async layout(layout: WidgetRect[]) {
+    updatePreview(data => { data.layout = layout; });
   },
 
   async task(change: TaskChange): Promise<Task[]> {

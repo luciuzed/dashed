@@ -5,10 +5,11 @@ import type { Theme } from './types';
 interface SettingsProps {
   theme: Theme;
   setTheme: (theme: Theme) => void;
+  reset: () => void;
   close: () => void;
 }
 
-export function Settings({ theme, setTheme, close }: SettingsProps) {
+export function Settings({ theme, setTheme, reset, close }: SettingsProps) {
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -31,6 +32,10 @@ export function Settings({ theme, setTheme, close }: SettingsProps) {
               {item[0].toUpperCase() + item.slice(1)}
             </button>)}
         </div>
+      </section>
+      <section class="settings-row">
+        <div><h3>Arrangement</h3><p>Restore the default widget positions.</p></div>
+        <button class="button secondary" onClick={reset}>Reset</button>
       </section>
     </div>
   </dialog>;

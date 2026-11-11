@@ -1,12 +1,13 @@
 import {
-  Sun, Moon, Settings, X, Check, Plus, Pencil,
-  Trash2, ChevronDown, ChevronLeft, ChevronRight, CalendarDays, ListChecks, Search,
-  Timer, RotateCcw, FileText,
+  Sun, Moon, Move, Settings, X, Check, Plus,
+  Pencil, Trash2, ChevronDown, ChevronLeft, ChevronRight, CalendarDays, ListChecks,
+  Search, Timer, RotateCcw, FileText,
 } from 'lucide-preact';
 
 const icons = {
   sun: Sun,
   moon: Moon,
+  move: Move,
   settings: Settings,
   close: X,
   check: Check,

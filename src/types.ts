@@ -1,3 +1,15 @@
+export type BuiltInWidgetId = 'clock' | 'tasks' | 'note' | 'calendar' | 'focus';
+export type WidgetId = BuiltInWidgetId;
+
+export interface WidgetRect {
+  widgetId: WidgetId;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  z: number;
+}
+
 export type Theme = 'system' | 'light' | 'dark';
 
 export interface Task {
@@ -16,6 +28,7 @@ export interface Note {
 }
 
 export interface Dashboard {
+  layout: WidgetRect[];
   note: Note;
   tasks: Task[];
   theme: Theme;
