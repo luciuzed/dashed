@@ -1,0 +1,134 @@
+mod document;
+mod model;
+mod store;
+
+use model::{Capabilities, Dashboard, Fault, Note, Reply, Task, Theme, WidgetRect};
+use store::Store;
+use tauri::{AppHandle, Manager};
+
+struct AppState {
+    store: Result<Store, String>,
+}
+
+impl AppState {
+    fn store(&self) -> Reply<&Store> {
+        self.store
+            .as_ref()
+            .map_err(|message| Fault::new("database_open", message.clone()))
+    }
+}
+
+async fn worker<T: Send + 'static>(
+    app: AppHandle,
+    action: impl FnOnce(&AppState, &AppHandle) -> Reply<T> + Send + 'static,
+) -> Reply<T> {
+    tauri::async_runtime::spawn_blocking(move || action(&app.state::<AppState>(), &app))
+        .await
+        .map_err(|_| Fault::new("worker", "Dashed could not complete that operation."))?
+}
+
+#[tauri::command]
+async fn dashboard(app: AppHandle) -> Reply<Dashboard> {
+    worker(app, |state, _app| {
+        let store = state.store()?;
+        let launch_on_startup = false;
+
+        Ok(Dashboard {
+            theme: store.theme()?,
+            launch_on_startup,
+            tasks: store.tasks()?,
+            layout: store.layout()?,
+            note: store.note()?.public(),
+            capabilities: Capabilities {
+                autostart: false,
+                media: false,
+                stats: false,
+            },
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+async fn set_theme(app: AppHandle, theme: Theme) -> Reply<()> {
+    worker(app, move |state, _| state.store()?.set("theme", &theme)).await
+}
+
+#[tauri::command]
+async fn save_layout(app: AppHandle, layout: Vec<WidgetRect>) -> Reply<()> {
+    worker(app, move |state, _| state.store()?.save_layout(layout)).await
+}
+
+#[tauri::command]
+async fn change_task(
+    app: AppHandle,
+    id: Option<i64>,
+    title: Option<String>,
+    done: Option<bool>,
+    remove: bool,
+) -> Reply<Vec<Task>> {
+    worker(app, move |state, _| {
+        state.store()?.change_task(id, title, done, remove)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn save_draft(app: AppHandle, text: String, revision: u64) -> Reply<Note> {
+    worker(app, move |state, _| {
+        document::save_draft(state.store()?, text, revision)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn document_action(
+    app: AppHandle,
+    action: String,
+    revision: u64,
+    discard: bool,
+) -> Reply<Option<Note>> {
+    worker(app, move |state, app| {
+        document::action(app, state.store()?, &action, revision, discard)
+    })
+    .await
+}
+
+fn open_store(app: &AppHandle) -> Result<Store, String> {
+    let folder = app
+        .path()
+        .app_local_data_dir()
+        .map_err(|error| error.to_string())?;
+    #[cfg(debug_assertions)]
+    let folder = std::env::var_os("DASHED_DEV_DATA_DIR")
+        .map(std::path::PathBuf::from)
+        .unwrap_or(folder);
+
+    std::fs::create_dir_all(&folder)
+        .map_err(|_| format!("Could not create the data folder at {}.", folder.display()))?;
+    Store::open(&folder.join("dashed.sqlite3")).map_err(|error| error.message)
+}
+
+pub fn run() {
+    let app = tauri::Builder::default();
+    let app = app
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
+        .setup(|app| {
+            let store = open_store(app.handle());
+            app.manage(AppState { store });
+            Ok(())
+        });
+
+    let app = app.invoke_handler(tauri::generate_handler![
+        dashboard,
+        set_theme,
+        save_layout,
+        change_task,
+        save_draft,
+        document_action,
+    ]);
+
+    app.run(tauri::generate_context!())
+        .expect("could not initialize Dashed");
+}

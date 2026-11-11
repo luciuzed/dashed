@@ -35,7 +35,15 @@ export interface Note {
   revision: number;
 }
 
+export interface Capabilities {
+  autostart: boolean;
+  media: boolean;
+  stats: boolean;
+}
+
 export interface Dashboard {
+  launchOnStartup: boolean;
+  capabilities: Capabilities;
   layout: WidgetRect[];
   note: Note;
   tasks: Task[];

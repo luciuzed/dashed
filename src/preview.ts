@@ -3,7 +3,7 @@ import type { Dashboard } from './types';
 
 const storageKey = 'dashed.dashboard.preview.v1';
 
-interface PreviewData extends Dashboard {
+interface PreviewData extends Omit<Dashboard, 'capabilities' | 'launchOnStartup'> {
   nextId: number;
 }
 

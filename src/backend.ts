@@ -1,19 +1,32 @@
+import { invoke, isTauri } from '@tauri-apps/api/core';
 import { editDraft } from './draft';
 import { readPreview, updatePreview } from './preview';
 import { previewFile } from './preview-files';
 import { changeTask, type TaskChange } from './task-list';
 import type { Dashboard, DocumentAction, Note, Task, Theme, WidgetRect } from './types';
 
+export const native = isTauri();
+
 export const backend = {
   async dashboard(): Promise<Dashboard> {
-    return readPreview();
+    if (native) return invoke('dashboard');
+
+    const { theme, tasks, layout, note } = readPreview();
+    return {
+      theme, tasks, layout, note, launchOnStartup: false,
+      capabilities: { autostart: false, stats: false, media: false },
+    };
   },
 
   async theme(theme: Theme) {
+    if (native) return invoke<void>('set_theme', { theme });
+
     updatePreview(data => { data.theme = theme; });
   },
 
   async layout(layout: WidgetRect[]) {
+    if (native) return invoke<void>('save_layout', { layout });
+
     try {
       updatePreview(data => { data.layout = layout; });
     } catch (error) {
@@ -25,17 +38,26 @@ export const backend = {
   },
 
   async task(change: TaskChange): Promise<Task[]> {
+    if (native) {
+      const args = { id: null, title: null, done: null, remove: false, ...change };
+      return invoke('change_task', args);
+    }
+
     return updatePreview(data => changeTask(data, change));
   },
 
   async draft(text: string, revision: number): Promise<Note> {
+    if (native) return invoke('save_draft', { text, revision });
+
     return updatePreview(data => {
       data.note = editDraft(data.note, text, revision);
       return data.note;
     });
   },
 
-  file(action: DocumentAction, revision: number): Promise<Note | null> {
+  file(action: DocumentAction, revision: number, discard: boolean): Promise<Note | null> {
+    if (native) return invoke('document_action', { action, revision, discard });
+
     return previewFile(action, revision);
   },
 };

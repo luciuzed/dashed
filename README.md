@@ -1,15 +1,28 @@
 # Dashed
 
-A personal dashboard with a local clock, an offline calendar, a focus timer, a task list and a notepad that saves your draft as you type. Choose Light, Dark or System in Settings. Your browser remembers your choice. Choose **Edit layout** to move or resize widgets, or add an image. Select **Done** to save. Use **Open** to import plain text and **Save** to download the note.
+A personal Windows dashboard with a clock, tasks, a notepad, a focus timer, an offline calendar and room for your photos.
 
-Use Node.js 22.18 or later and npm. From this folder, run
+## Development
 
-```sh
-npm ci
-npm run dev
+Use Windows 11 x64, WebView2, the MSVC C++ Build Tools with a Windows SDK, stable Rust and Node.js 22.18 or later. From this folder, run
+
+```powershell
+npm.cmd ci
+npm.cmd run tauri dev
 ```
 
-Open [Dashed](http://127.0.0.1:1420). Run `npm test` to run the tests. Run `npm run build` to check the TypeScript and build the app in `dist/`.
+Use **Edit layout** to move or resize widgets and add images. Choose **Done** to save the arrangement. Notepad saves your draft automatically. Use **Save As** to write a plain text file.
+
+The desktop app stores its dashboard in `%LOCALAPPDATA%\app.dashed.dashboard\dashed.sqlite3`. For isolated testing, set `DASHED_DEV_DATA_DIR` to a separate folder before starting a debug build.
+
+For the browser preview, run `npm.cmd run dev` and open [Dashed](http://127.0.0.1:1420). The preview uses its own browser storage and downloads text files.
+
+```powershell
+npm.cmd test
+npm.cmd run build
+cargo test --locked --manifest-path src-tauri/Cargo.toml
+npm.cmd run tauri build -- --debug --no-bundle
+```
 
 ## License
 

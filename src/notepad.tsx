@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { backend } from './backend';
+import { backend, native } from './backend';
 import { Icon } from './icons';
 import { describe, type DocumentAction, type Note } from './types';
 
@@ -87,7 +87,7 @@ export function Notepad({ initial }: { initial: Note }) {
       if (discard) await pending.current;
       else await flush();
 
-      const result = await backend.file(action, stored.current.revision);
+      const result = await backend.file(action, stored.current.revision, discard);
       if (!result) {
         if (discard) await flush();
         return;
@@ -99,7 +99,7 @@ export function Notepad({ initial }: { initial: Note }) {
       setNote(result);
       setConflict(false);
       if (action === 'save' || action === 'saveAs') {
-        setMessage('File downloaded');
+        setMessage(native ? 'File saved' : 'File downloaded');
       }
     } catch (error) {
       const fault = describe(error);
