@@ -1,8 +1,10 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { backend } from './backend';
-import { gap, initialLayout as defaults, moveRect, toFront, widgetNames, withAvailableWidgets, type Edge } from './layout';
-import { describe, type BuiltInWidgetId, type WidgetId, type WidgetRect } from './types';
+import { prepareImage } from './image';
+import { gap, isImageWidget, maxImages, moveRect, placeImage, resetWidgetPositions, toFront, widgetNames,
+  withAvailableWidgets, type Edge } from './layout';
+import { describe, type BuiltInWidgetId, type ImageWidgetId, type WidgetId, type WidgetRect } from './types';
 
 const directions: Record<Edge, string> = {
   move: 'Move', n: 'Resize top edge of', s: 'Resize bottom edge of', e: 'Resize right edge of', w: 'Resize left edge of',
@@ -33,13 +35,26 @@ export function useLayoutEditor(
   const [draft, setDraft] = useState<WidgetRect[] | null>(null);
   const live = useRef<WidgetRect[]>([]);
   const [saving, setSaving] = useState(false);
+  const [addingImage, setAddingImage] = useState(false);
   const [width, setWidth] = useState(0);
   const frame = useRef<HTMLDivElement>(null);
+  const imagePicker = useRef<HTMLInputElement>(null);
+  const addImageButton = useRef<HTMLButtonElement>(null);
+  const newImage = useRef<ImageWidgetId | null>(null);
   const gesture = useRef<Gesture | null>(null);
   const arranged = draft ?? withAvailableWidgets(saved, width || 1000, available);
-  const visible = arranged.filter(rect => available.includes(rect.widgetId));
+  const visible = arranged.filter(rect => isImageWidget(rect.widgetId) || available.includes(rect.widgetId));
   const editing = draft !== null;
-  const busy = saving;
+  const busy = saving || addingImage;
+
+  useEffect(() => {
+    const id = newImage.current;
+    if (!id) return;
+    const tile = frame.current?.querySelector(`[data-widget="${id}"]`);
+    tile?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    tile?.querySelector<HTMLButtonElement>('.drag-handle')?.focus({ preventScroll: true });
+    newImage.current = null;
+  }, [draft]);
 
   useEffect(() => {
     const element = frame.current;
@@ -73,6 +88,35 @@ export function useLayoutEditor(
     } finally {
       setSaving(false);
     }
+  }
+
+  async function addImage(event: JSX.TargetedEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.item(0);
+    event.currentTarget.value = '';
+    if (!file || !editing || busy || gesture.current) return;
+    if (live.current.filter(rect => rect.image).length >= maxImages) {
+      setMessage(`The dashboard can hold up to ${maxImages} images.`);
+      return;
+    }
+    setAddingImage(true);
+    setMessage('');
+    try {
+      const imported = await prepareImage(file);
+      const id: ImageWidgetId = `image-${crypto.randomUUID()}`;
+      const rect = placeImage(live.current, width, id, imported.image, imported.width, imported.height);
+      newImage.current = id;
+      updateDraft([...live.current, rect]);
+    } catch (error) {
+      setMessage(describe(error).message);
+    } finally {
+      setAddingImage(false);
+    }
+  }
+
+  function removeImage(id: ImageWidgetId) {
+    if (busy || gesture.current) return;
+    updateDraft(toFront(live.current.filter(rect => rect.widgetId !== id), id));
+    addImageButton.current?.focus();
   }
 
   function start(event: Pointer, id: WidgetId, edge: Edge) {
@@ -144,7 +188,7 @@ export function useLayoutEditor(
 
   function handleProps(id: WidgetId, edge: Edge) {
     return {
-      'aria-label': `${directions[edge]} ${widgetNames[id]}`,
+      'aria-label': `${directions[edge]} ${isImageWidget(id) ? 'image' : widgetNames[id]}`,
       onPointerDown: (event: Pointer) => start(event, id, edge),
       onPointerMove: drag, onPointerUp: end, onPointerCancel: end, onLostPointerCapture: end,
       onKeyDown: (event: Key) => nudge(event, id, edge),
@@ -153,9 +197,13 @@ export function useLayoutEditor(
 
   function reset() {
     if (window.confirm('Restore the default widget positions?')) {
-      const resetLayout = defaults(width, available);
-      if (editing) updateDraft(resetLayout);
-      else void commit([]);
+      const resetLayout = resetWidgetPositions(arranged, width, available);
+      if (editing) {
+        updateDraft(resetLayout);
+      } else {
+        const hasImages = resetLayout.some(rect => rect.image);
+        void commit(hasImages ? resetLayout : []);
+      }
     }
   }
 
@@ -164,9 +212,9 @@ export function useLayoutEditor(
   const dim = { width: right > width ? right + gap : width, height: bottom + 24 };
 
   return {
-    frame, visible, dim, width, editing, saving, busy,
+    frame, imagePicker, addImageButton, visible, dim, width, editing, saving, addingImage, busy,
     begin: () => updateDraft(arranged),
     save: () => commit(live.current),
-    cancel, reset, handleProps,
+    cancel, reset, addImage, removeImage, handleProps,
   };
 }

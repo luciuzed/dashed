@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { backend } from './backend';
 import { Board } from './board';
 import { Icon } from './icons';
+import { imageFileTypes } from './image';
 import { Settings } from './settings';
 import { describe, type BuiltInWidgetId, type Dashboard, type Theme } from './types';
 import { useLayoutEditor } from './use-layout-editor';
@@ -91,6 +92,12 @@ function Workspace({ data }: { data: Dashboard }) {
     {editor.editing && <div class="edit-hint">
       <span>Drag to move. Pull any border to resize.</span>
       <div class="edit-actions">
+        <input ref={editor.imagePicker} type="file" accept={imageFileTypes} hidden onChange={editor.addImage} />
+        <button ref={editor.addImageButton} class="button secondary" disabled={editor.busy}
+          onClick={() => editor.imagePicker.current?.click()}>
+          <Icon name="plus" size={16} />
+          {editor.addingImage ? 'Adding image…' : 'Add image'}
+        </button>
         <button class="button quiet" onClick={editor.reset} disabled={editor.busy}>Reset arrangement</button>
       </div>
     </div>}

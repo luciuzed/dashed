@@ -2,7 +2,7 @@ import { CalendarPanel } from './calendar-panel';
 import { Clock } from './clock';
 import { FocusTimer } from './focus-timer';
 import { Icon } from './icons';
-import { edges, widgetNames } from './layout';
+import { edges, isImageWidget, widgetNames } from './layout';
 import { Notepad } from './notepad';
 import { Tasks } from './tasks';
 import type { BuiltInWidgetId, Dashboard, WidgetRect } from './types';
@@ -39,6 +39,23 @@ export function Board({ data, editor }: BoardProps) {
     </button>;
     const resizeHandles = editor.editing && edges.map(edge =>
       <button key={edge} class={`resize-handle handle-${edge}`} {...editor.handleProps(id, edge)} />);
+
+    if (isImageWidget(id)) {
+      const image = rect.image;
+      if (!image) return null;
+
+      return <section key={id} class="widget widget-image" data-widget={id} style={style} aria-label={image.name}>
+        <img class={image.cropped ? 'is-cropped' : undefined} src={image.source} alt={image.name} draggable={false} />
+        {editor.editing && <div class="image-actions">
+          {moveHandle}
+          <button class="icon-button" aria-label={`Remove ${image.name}`} title="Remove image" disabled={editor.busy}
+            onClick={() => editor.removeImage(id)}>
+            <Icon name="trash" size={16} />
+          </button>
+        </div>}
+        {resizeHandles}
+      </section>;
+    }
 
     return <section key={id} class={`widget widget-${id}`} data-widget={id} aria-label={widgetNames[id]} style={style}>
       {id === 'clock' ? moveHandle : <div class="widget-header">

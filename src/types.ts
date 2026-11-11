@@ -1,5 +1,6 @@
 export type BuiltInWidgetId = 'clock' | 'tasks' | 'note' | 'calendar' | 'focus';
-export type WidgetId = BuiltInWidgetId;
+export type ImageWidgetId = `image-${string}`;
+export type WidgetId = BuiltInWidgetId | ImageWidgetId;
 
 export interface WidgetRect {
   widgetId: WidgetId;
@@ -8,6 +9,13 @@ export interface WidgetRect {
   width: number;
   height: number;
   z: number;
+  image?: WidgetImage;
+}
+
+export interface WidgetImage {
+  name: string;
+  source: string;
+  cropped: boolean;
 }
 
 export type Theme = 'system' | 'light' | 'dark';

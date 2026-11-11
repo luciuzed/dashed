@@ -14,7 +14,14 @@ export const backend = {
   },
 
   async layout(layout: WidgetRect[]) {
-    updatePreview(data => { data.layout = layout; });
+    try {
+      updatePreview(data => { data.layout = layout; });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'QuotaExceededError') {
+        throw new Error('Browser storage is full. Remove an image or try a smaller one.');
+      }
+      throw error;
+    }
   },
 
   async task(change: TaskChange): Promise<Task[]> {

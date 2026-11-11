@@ -1,4 +1,4 @@
-import type { BuiltInWidgetId, WidgetId, WidgetRect } from './types';
+import type { BuiltInWidgetId, ImageWidgetId, WidgetId, WidgetImage, WidgetRect } from './types';
 
 export const widgetNames: Record<BuiltInWidgetId, string> = {
   clock: 'Clock', tasks: 'Tasks', note: 'Notepad', calendar: 'Calendar',
@@ -11,6 +11,12 @@ const minimums: Record<BuiltInWidgetId, [number, number]> = {
 };
 
 export const gap = 16;
+export const maxImages = 16;
+const imageMinimum = [84, 72] as const;
+
+export function isImageWidget(id: WidgetId): id is ImageWidgetId {
+  return id.startsWith('image-');
+}
 
 export function initialLayout(width: number, shown: BuiltInWidgetId[]): WidgetRect[] {
   const result: WidgetRect[] = [];
@@ -75,14 +81,44 @@ export function withAvailableWidgets(
   })];
 }
 
+export function resetWidgetPositions(layout: WidgetRect[], width: number, available: BuiltInWidgetId[]) {
+  const defaults = initialLayout(width, available);
+  const images = layout.filter(rect => rect.image).sort((a, b) => a.z - b.z);
+  return [...defaults, ...images.map((rect, index) => ({
+    ...rect, z: defaults.length + index + 1,
+  }))];
+}
+
 export type Edge = 'move' | 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
 export const edges: Edge[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 
 const limit = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
+export function placeImage(
+  layout: WidgetRect[], boardWidth: number, widgetId: ImageWidgetId, image: WidgetImage,
+  naturalWidth: number, naturalHeight: number,
+): WidgetRect {
+  const builtIns = layout.filter(rect => !isImageWidget(rect.widgetId));
+  const typicalSize = (side: 'width' | 'height', fallback: number) => {
+    const sizes = builtIns.map(rect => rect[side]).sort((a, b) => a - b);
+    return sizes[Math.floor(sizes.length / 2)] ?? fallback;
+  };
+  const [minWidth, minHeight] = imageMinimum;
+  const boxWidth = limit(typicalSize('width', 280), minWidth, Math.min(360, boardWidth));
+  const boxHeight = limit(typicalSize('height', 224), minHeight, 300);
+  const scale = Math.min(boxWidth / naturalWidth, boxHeight / naturalHeight);
+  return {
+    widgetId, image, x: 0,
+    y: Math.min(12_000, Math.max(0, ...layout.map(rect => rect.y + rect.height + gap))),
+    width: Math.max(minWidth, Math.round(naturalWidth * scale)),
+    height: Math.max(minHeight, Math.round(naturalHeight * scale)),
+    z: Math.max(0, ...layout.map(rect => rect.z)) + 1,
+  };
+}
+
 export function moveRect(rect: WidgetRect, edge: Edge, dx: number, dy: number): WidgetRect {
   const id = rect.widgetId;
-  const [minWidth, minHeight] = minimums[id];
+  const [minWidth, minHeight] = isImageWidget(id) ? imageMinimum : minimums[id];
   if (edge === 'move') {
     return { ...rect, x: limit(rect.x + dx, 0, 12_000), y: limit(rect.y + dy, 0, 12_000) };
   }
@@ -93,7 +129,11 @@ export function moveRect(rect: WidgetRect, edge: Edge, dx: number, dy: number): 
   const y = edge.includes('n') ? limit(rect.y + dy, Math.max(0, bottom - 4000), bottom - minHeight) : rect.y;
   const width = edge.includes('e') ? limit(rect.width + dx, minWidth, 4000) : right - x;
   const height = edge.includes('s') ? limit(rect.height + dy, minHeight, 4000) : bottom - y;
-  return { ...rect, x: Math.min(12_000, x), y: Math.min(12_000, y), width, height };
+  const next = { ...rect, x: Math.min(12_000, x), y: Math.min(12_000, y), width, height };
+  if (rect.image && !rect.image.cropped && (width !== rect.width || height !== rect.height)) {
+    next.image = { ...rect.image, cropped: true };
+  }
+  return next;
 }
 
 export function toFront(layout: WidgetRect[], id: WidgetId): WidgetRect[] {
