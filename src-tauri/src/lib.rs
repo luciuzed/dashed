@@ -1,6 +1,7 @@
 mod document;
 mod model;
-
+#[cfg(windows)]
+mod stats;
 mod store;
 
 use model::{Capabilities, Dashboard, Fault, Note, Reply, Task, Theme, WidgetRect};
@@ -11,6 +12,8 @@ use tauri_plugin_autostart::ManagerExt;
 
 struct AppState {
     store: Result<Store, String>,
+    #[cfg(windows)]
+    stats: std::sync::Mutex<stats::StatsSampler>,
 }
 
 impl AppState {
@@ -48,7 +51,7 @@ async fn dashboard(app: AppHandle) -> Reply<Dashboard> {
             capabilities: Capabilities {
                 autostart: cfg!(windows),
                 media: false,
-                stats: false,
+                stats: cfg!(windows),
             },
         })
     })
@@ -115,6 +118,19 @@ async fn set_autostart(app: AppHandle, enabled: bool) -> Reply<()> {
     .await
 }
 
+#[cfg(windows)]
+#[tauri::command]
+async fn stats_sample(app: AppHandle) -> Reply<stats::Stats> {
+    worker(app, |state, _| {
+        let mut stats = state
+            .stats
+            .lock()
+            .map_err(|_| Fault::new("stats", "System stats are unavailable."))?;
+        Ok(stats.sample())
+    })
+    .await
+}
+
 fn open_store(app: &AppHandle) -> Result<Store, String> {
     let folder = app
         .path()
@@ -162,7 +178,11 @@ pub fn run() {
             {
                 let _ = store.set("startup_initialized", &true);
             }
-            app.manage(AppState { store });
+            app.manage(AppState {
+                store,
+                #[cfg(windows)]
+                stats: std::sync::Mutex::new(stats::StatsSampler::new()),
+            });
             Ok(())
         });
 
@@ -175,6 +195,7 @@ pub fn run() {
         save_draft,
         document_action,
         set_autostart,
+        stats_sample,
     ]);
 
     #[cfg(not(windows))]

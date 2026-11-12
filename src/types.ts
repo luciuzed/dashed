@@ -1,4 +1,4 @@
-export type BuiltInWidgetId = 'clock' | 'tasks' | 'note' | 'calendar' | 'focus';
+export type BuiltInWidgetId = 'clock' | 'tasks' | 'note' | 'calendar' | 'stats' | 'focus';
 export type ImageWidgetId = `image-${string}`;
 export type WidgetId = BuiltInWidgetId | ImageWidgetId;
 
@@ -48,6 +48,13 @@ export interface Dashboard {
   note: Note;
   tasks: Task[];
   theme: Theme;
+}
+
+export interface Stats {
+  cpu: number | null;
+  ramUsed: number;
+  ramTotal: number;
+  gpus: { name: string; load: number | null }[];
 }
 
 export interface Fault {

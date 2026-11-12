@@ -4,6 +4,7 @@ import { FocusTimer } from './focus-timer';
 import { Icon } from './icons';
 import { edges, isImageWidget, widgetNames } from './layout';
 import { Notepad } from './notepad';
+import { SystemStats } from './stats';
 import { Tasks } from './tasks';
 import type { BuiltInWidgetId, Dashboard, WidgetRect } from './types';
 import type { useLayoutEditor } from './use-layout-editor';
@@ -13,6 +14,7 @@ const widgetIcons = {
   note: 'file',
   calendar: 'calendar',
   focus: 'timer',
+  stats: 'pulse',
 } as const;
 
 interface BoardProps {
@@ -26,6 +28,7 @@ function contents(id: BuiltInWidgetId, data: Dashboard) {
     case 'tasks': return <Tasks initial={data.tasks} />;
     case 'note': return <Notepad initial={data.note} />;
     case 'calendar': return <CalendarPanel />;
+    case 'stats': return <SystemStats />;
     case 'focus': return <FocusTimer />;
   }
 }

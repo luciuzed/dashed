@@ -1,7 +1,7 @@
 import {
   Sun, Moon, Move, Settings, X, Check, Plus,
   Pencil, Trash2, ChevronDown, ChevronLeft, ChevronRight, CalendarDays, ListChecks,
-  Search, Timer, RotateCcw, FileText,
+  Search, Activity, Timer, RotateCcw, FileText,
 } from 'lucide-preact';
 
 const icons = {
@@ -23,6 +23,7 @@ const icons = {
   timer: Timer,
   reset: RotateCcw,
   file: FileText,
+  pulse: Activity,
 };
 
 export function Icon({ name, size = 17 }: { name: keyof typeof icons; size?: number }) {

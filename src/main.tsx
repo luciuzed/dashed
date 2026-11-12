@@ -40,7 +40,9 @@ function Workspace({ data }: { data: Dashboard }) {
   const [launch, setLaunch] = useState(data.launchOnStartup);
   const [settings, setSettings] = useState(false);
   const [message, setMessage] = useState('');
-  const available: BuiltInWidgetId[] = ['clock', 'tasks', 'note', 'calendar', 'focus'];
+  const available: BuiltInWidgetId[] = ['clock', 'tasks', 'note'];
+  if (data.capabilities.stats) available.push('stats');
+  available.push('calendar', 'focus');
   const editor = useLayoutEditor(data.layout, available, setMessage);
   const color = useAppearance(theme);
   const alternate = color === 'dark' ? 'light' : 'dark';

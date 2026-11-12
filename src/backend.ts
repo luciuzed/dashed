@@ -3,7 +3,7 @@ import { editDraft } from './draft';
 import { readPreview, updatePreview } from './preview';
 import { previewFile } from './preview-files';
 import { changeTask, type TaskChange } from './task-list';
-import type { Dashboard, DocumentAction, Note, Task, Theme, WidgetRect } from './types';
+import type { Dashboard, DocumentAction, Note, Stats, Task, Theme, WidgetRect } from './types';
 
 export const native = isTauri();
 
@@ -14,7 +14,7 @@ export const backend = {
     const { theme, tasks, layout, note } = readPreview();
     return {
       theme, tasks, layout, note, launchOnStartup: false,
-      capabilities: { autostart: false, stats: false, media: false },
+      capabilities: { autostart: false, stats: true, media: false },
     };
   },
 
@@ -63,5 +63,10 @@ export const backend = {
 
   autostart(enabled: boolean) {
     return invoke<void>('set_autostart', { enabled });
+  },
+
+  async stats(): Promise<Stats | null> {
+    if (!native) return null;
+    return invoke('stats_sample');
   },
 };

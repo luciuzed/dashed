@@ -27,3 +27,5 @@ tempfile = "3"
 [target.'cfg(windows)'.dependencies]
 tauri-plugin-autostart = "2"
 tauri-plugin-single-instance = "2"
+sysinfo = { version = "0.37", default-features = false, features = ["system"] }
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_System_Performance"] }
