@@ -37,6 +37,7 @@ function useAppearance(theme: Theme) {
 
 function Workspace({ data }: { data: Dashboard }) {
   const [theme, setTheme] = useState(data.theme);
+  const [launch, setLaunch] = useState(data.launchOnStartup);
   const [settings, setSettings] = useState(false);
   const [message, setMessage] = useState('');
   const available: BuiltInWidgetId[] = ['clock', 'tasks', 'note', 'calendar', 'focus'];
@@ -44,6 +45,11 @@ function Workspace({ data }: { data: Dashboard }) {
   const color = useAppearance(theme);
   const alternate = color === 'dark' ? 'light' : 'dark';
   const switchLabel = `Switch to ${alternate} mode`;
+
+  async function startup(enabled: boolean) {
+    await backend.autostart(enabled);
+    setLaunch(enabled);
+  }
 
   async function appearance(next: Theme) {
     try {
@@ -108,7 +114,8 @@ function Workspace({ data }: { data: Dashboard }) {
       </button>
     </div>}
     <Board data={data} editor={editor} />
-    {settings && <Settings theme={theme} setTheme={appearance} reset={editor.reset} close={() => setSettings(false)} />}
+    {settings && <Settings theme={theme} setTheme={appearance} reset={editor.reset}
+      launch={data.capabilities.autostart ? launch : null} startup={startup} close={() => setSettings(false)} />}
   </div>;
 }
 

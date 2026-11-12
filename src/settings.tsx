@@ -1,16 +1,32 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from './icons';
-import type { Theme } from './types';
+import { describe, type Theme } from './types';
 
 interface SettingsProps {
   theme: Theme;
+  launch: boolean | null;
+  startup: (enabled: boolean) => Promise<void>;
   setTheme: (theme: Theme) => void;
   reset: () => void;
   close: () => void;
 }
 
-export function Settings({ theme, setTheme, reset, close }: SettingsProps) {
+export function Settings({ theme, setTheme, launch, startup, reset, close }: SettingsProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function changeStartup(enabled: boolean) {
+    setBusy(true);
+    setError('');
+    try {
+      await startup(enabled);
+    } catch (fault) {
+      setError(describe(fault).message);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   useEffect(() => {
     dialog.current?.showModal();
@@ -33,10 +49,16 @@ export function Settings({ theme, setTheme, reset, close }: SettingsProps) {
             </button>)}
         </div>
       </section>
+      {launch !== null && <section class="settings-row">
+        <label htmlFor="launch"><h3>Launch at sign-in</h3><p>Open Dashed when you sign in to Windows.</p></label>
+        <input class="switch" id="launch" type="checkbox" role="switch" checked={launch} disabled={busy}
+          onChange={event => changeStartup(event.currentTarget.checked)} />
+      </section>}
       <section class="settings-row">
         <div><h3>Arrangement</h3><p>Restore the default widget positions.</p></div>
         <button class="button secondary" onClick={reset}>Reset</button>
       </section>
+      {error && <p class="widget-message" role="alert">{error}</p>}
     </div>
   </dialog>;
 }

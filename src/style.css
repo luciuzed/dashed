@@ -315,6 +315,17 @@ a { color: inherit; }
 .segmented .button { font-size: 12px; min-height: 28px; padding: 4px 7px; border-radius: 6px; }
 .segmented .button[aria-pressed="true"] { background: var(--surface); border-color: var(--panel-line); }
 
+.switch {
+  margin: 0; appearance: none; width: 36px; height: 21px; border-radius: 20px;
+  background: var(--fill); border: 1px solid var(--panel-line); cursor: pointer; flex: none;
+}
+.switch::after {
+  content: ''; display: block; width: 13px; height: 13px; margin: 3px;
+  border-radius: 50%; background: var(--muted); transition: transform .12s ease;
+}
+.switch:checked { background: var(--strong); }
+.switch:checked::after { background: var(--on-strong); transform: translateX(14px); }
+
 .boot { margin: 60px auto; width: min(calc(100% - 40px), 450px); color: var(--muted); }
 .boot .brand { color: var(--text); }
 .boot p { line-height: 1.55; }

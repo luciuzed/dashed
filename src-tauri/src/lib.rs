@@ -1,10 +1,13 @@
 mod document;
 mod model;
+
 mod store;
 
 use model::{Capabilities, Dashboard, Fault, Note, Reply, Task, Theme, WidgetRect};
 use store::Store;
 use tauri::{AppHandle, Manager};
+#[cfg(windows)]
+use tauri_plugin_autostart::ManagerExt;
 
 struct AppState {
     store: Result<Store, String>,
@@ -31,6 +34,9 @@ async fn worker<T: Send + 'static>(
 async fn dashboard(app: AppHandle) -> Reply<Dashboard> {
     worker(app, |state, _app| {
         let store = state.store()?;
+        #[cfg(windows)]
+        let launch_on_startup = _app.autolaunch().is_enabled().unwrap_or(false);
+        #[cfg(not(windows))]
         let launch_on_startup = false;
 
         Ok(Dashboard {
@@ -40,7 +46,7 @@ async fn dashboard(app: AppHandle) -> Reply<Dashboard> {
             layout: store.layout()?,
             note: store.note()?.public(),
             capabilities: Capabilities {
-                autostart: false,
+                autostart: cfg!(windows),
                 media: false,
                 stats: false,
             },
@@ -94,6 +100,21 @@ async fn document_action(
     .await
 }
 
+#[cfg(windows)]
+#[tauri::command]
+async fn set_autostart(app: AppHandle, enabled: bool) -> Reply<()> {
+    worker(app, move |state, app| {
+        if enabled {
+            app.autolaunch().enable()
+        } else {
+            app.autolaunch().disable()
+        }
+        .map_err(|_| Fault::new("startup", "Windows could not update the startup setting."))?;
+        state.store()?.set("startup_initialized", &true)
+    })
+    .await
+}
+
 fn open_store(app: &AppHandle) -> Result<Store, String> {
     let folder = app
         .path()
@@ -111,15 +132,52 @@ fn open_store(app: &AppHandle) -> Result<Store, String> {
 
 pub fn run() {
     let app = tauri::Builder::default();
+    #[cfg(windows)]
+    let app = app
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.unminimize();
+                let _ = window.show();
+                let _ = window.set_focus();
+            }
+        }))
+        .plugin(
+            tauri_plugin_autostart::Builder::new()
+                .app_name("Dashed")
+                .args(["--startup"])
+                .build(),
+        );
+
     let app = app
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .setup(|app| {
             let store = open_store(app.handle());
+            #[cfg(all(windows, not(debug_assertions)))]
+            if let Ok(store) = &store
+                && store
+                    .get::<bool>("startup_initialized")
+                    .is_ok_and(|setting| setting.is_none())
+                && app.autolaunch().enable().is_ok()
+            {
+                let _ = store.set("startup_initialized", &true);
+            }
             app.manage(AppState { store });
             Ok(())
         });
 
+    #[cfg(windows)]
+    let app = app.invoke_handler(tauri::generate_handler![
+        dashboard,
+        set_theme,
+        save_layout,
+        change_task,
+        save_draft,
+        document_action,
+        set_autostart,
+    ]);
+
+    #[cfg(not(windows))]
     let app = app.invoke_handler(tauri::generate_handler![
         dashboard,
         set_theme,

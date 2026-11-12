@@ -13,6 +13,8 @@ npm.cmd run tauri dev
 
 Use **Edit layout** to move or resize widgets and add images. Choose **Done** to save the arrangement. Notepad saves your draft automatically. Use **Save As** to write a plain text file.
 
+Use **Settings** to control **Launch at sign-in**. Opening Dashed again brings the first window to the front.
+
 The desktop app stores its dashboard in `%LOCALAPPDATA%\app.dashed.dashboard\dashed.sqlite3`. For isolated testing, set `DASHED_DEV_DATA_DIR` to a separate folder before starting a debug build.
 
 For the browser preview, run `npm.cmd run dev` and open [Dashed](http://127.0.0.1:1420). The preview uses its own browser storage and downloads text files.

@@ -60,4 +60,8 @@ export const backend = {
 
     return previewFile(action, revision);
   },
+
+  autostart(enabled: boolean) {
+    return invoke<void>('set_autostart', { enabled });
+  },
 };
