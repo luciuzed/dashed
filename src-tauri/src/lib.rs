@@ -1,4 +1,6 @@
 mod document;
+#[cfg(windows)]
+mod media;
 mod model;
 #[cfg(windows)]
 mod stats;
@@ -12,6 +14,8 @@ use tauri_plugin_autostart::ManagerExt;
 
 struct AppState {
     store: Result<Store, String>,
+    #[cfg(windows)]
+    media: media::MediaService,
     #[cfg(windows)]
     stats: std::sync::Mutex<stats::StatsSampler>,
 }
@@ -50,7 +54,7 @@ async fn dashboard(app: AppHandle) -> Reply<Dashboard> {
             note: store.note()?.public(),
             capabilities: Capabilities {
                 autostart: cfg!(windows),
-                media: false,
+                media: cfg!(windows),
                 stats: cfg!(windows),
             },
         })
@@ -131,6 +135,18 @@ async fn stats_sample(app: AppHandle) -> Reply<stats::Stats> {
     .await
 }
 
+#[cfg(windows)]
+#[tauri::command]
+fn media_get(app: AppHandle) -> Option<media::Media> {
+    app.state::<AppState>().media.current()
+}
+
+#[cfg(windows)]
+#[tauri::command]
+async fn media_action(app: AppHandle, action: media::MediaAction, generation: u64) -> Reply<()> {
+    worker(app, move |state, _| state.media.action(action, generation)).await
+}
+
 fn open_store(app: &AppHandle) -> Result<Store, String> {
     let folder = app
         .path()
@@ -179,6 +195,8 @@ pub fn run() {
                 let _ = store.set("startup_initialized", &true);
             }
             app.manage(AppState {
+                #[cfg(windows)]
+                media: media::MediaService::start(app.handle().clone()),
                 store,
                 #[cfg(windows)]
                 stats: std::sync::Mutex::new(stats::StatsSampler::new()),
@@ -196,6 +214,8 @@ pub fn run() {
         document_action,
         set_autostart,
         stats_sample,
+        media_get,
+        media_action,
     ]);
 
     #[cfg(not(windows))]

@@ -1,4 +1,4 @@
-export type BuiltInWidgetId = 'clock' | 'tasks' | 'note' | 'calendar' | 'stats' | 'focus';
+export type BuiltInWidgetId = 'clock' | 'tasks' | 'note' | 'calendar' | 'media' | 'stats' | 'focus';
 export type ImageWidgetId = `image-${string}`;
 export type WidgetId = BuiltInWidgetId | ImageWidgetId;
 
@@ -48,6 +48,18 @@ export interface Dashboard {
   note: Note;
   tasks: Task[];
   theme: Theme;
+}
+
+export type MediaAction = 'toggle' | 'previous' | 'next';
+
+export interface Media {
+  generation: number;
+  title: string;
+  artist: string;
+  source: string;
+  thumbnail: string | null;
+  playing: boolean;
+  actions: MediaAction[];
 }
 
 export interface Stats {

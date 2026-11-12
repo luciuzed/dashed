@@ -1,9 +1,10 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
 import { editDraft } from './draft';
 import { readPreview, updatePreview } from './preview';
 import { previewFile } from './preview-files';
 import { changeTask, type TaskChange } from './task-list';
-import type { Dashboard, DocumentAction, Note, Stats, Task, Theme, WidgetRect } from './types';
+import type { Dashboard, DocumentAction, Media, MediaAction, Note, Stats, Task, Theme, WidgetRect } from './types';
 
 export const native = isTauri();
 
@@ -14,7 +15,7 @@ export const backend = {
     const { theme, tasks, layout, note } = readPreview();
     return {
       theme, tasks, layout, note, launchOnStartup: false,
-      capabilities: { autostart: false, stats: true, media: false },
+      capabilities: { autostart: false, stats: true, media: true },
     };
   },
 
@@ -68,5 +69,19 @@ export const backend = {
   async stats(): Promise<Stats | null> {
     if (!native) return null;
     return invoke('stats_sample');
+  },
+
+  async media(): Promise<Media | null> {
+    if (!native) return null;
+    return invoke('media_get');
+  },
+
+  async onMedia(update: (media: Media | null) => void) {
+    if (!native) return () => {};
+    return listen<Media | null>('media-update', event => update(event.payload));
+  },
+
+  mediaAction(action: MediaAction, generation: number) {
+    return invoke<void>('media_action', { action, generation });
   },
 };

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { initialLayout, moveRect, toFront, withAvailableWidgets } from '../src/layout.ts';
 
-const ids = ['clock', 'tasks', 'note', 'calendar', 'focus'];
+const ids = ['clock', 'tasks', 'note', 'media', 'stats', 'calendar', 'focus'];
 
 test('narrow windows stack every widget at full width', () => {
   const layout = initialLayout(380, ids);

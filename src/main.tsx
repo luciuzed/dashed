@@ -41,6 +41,7 @@ function Workspace({ data }: { data: Dashboard }) {
   const [settings, setSettings] = useState(false);
   const [message, setMessage] = useState('');
   const available: BuiltInWidgetId[] = ['clock', 'tasks', 'note'];
+  if (data.capabilities.media) available.push('media');
   if (data.capabilities.stats) available.push('stats');
   available.push('calendar', 'focus');
   const editor = useLayoutEditor(data.layout, available, setMessage);

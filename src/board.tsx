@@ -3,6 +3,7 @@ import { Clock } from './clock';
 import { FocusTimer } from './focus-timer';
 import { Icon } from './icons';
 import { edges, isImageWidget, widgetNames } from './layout';
+import { NowPlaying } from './media';
 import { Notepad } from './notepad';
 import { SystemStats } from './stats';
 import { Tasks } from './tasks';
@@ -14,6 +15,7 @@ const widgetIcons = {
   note: 'file',
   calendar: 'calendar',
   focus: 'timer',
+  media: 'music',
   stats: 'pulse',
 } as const;
 
@@ -28,6 +30,7 @@ function contents(id: BuiltInWidgetId, data: Dashboard) {
     case 'tasks': return <Tasks initial={data.tasks} />;
     case 'note': return <Notepad initial={data.note} />;
     case 'calendar': return <CalendarPanel />;
+    case 'media': return <NowPlaying />;
     case 'stats': return <SystemStats />;
     case 'focus': return <FocusTimer />;
   }

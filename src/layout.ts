@@ -2,12 +2,12 @@ import type { BuiltInWidgetId, ImageWidgetId, WidgetId, WidgetImage, WidgetRect 
 
 export const widgetNames: Record<BuiltInWidgetId, string> = {
   clock: 'Clock', tasks: 'Tasks', note: 'Notepad', calendar: 'Calendar',
-  stats: 'System stats', focus: 'Focus timer',
+  media: 'Now Playing', stats: 'System stats', focus: 'Focus timer',
 };
 
 const minimums: Record<BuiltInWidgetId, [number, number]> = {
   clock: [190, 155], tasks: [260, 200], note: [280, 215], calendar: [240, 240],
-  stats: [208, 208], focus: [220, 200],
+  media: [208, 160], stats: [208, 208], focus: [220, 200],
 };
 
 export const gap = 16;
@@ -27,10 +27,10 @@ export function initialLayout(width: number, shown: BuiltInWidgetId[]): WidgetRe
   if (width < 680) {
     const size = Math.max(280, Math.round(width));
     const phoneHeights: Record<BuiltInWidgetId, number> = {
-      clock: 166, tasks: 304, note: 340, calendar: 330, stats: 322, focus: 200,
+      clock: 166, tasks: 304, note: 340, calendar: 330, media: 180, stats: 322, focus: 200,
     };
     let top = 0;
-    for (const id of ['clock', 'focus', 'stats', 'tasks', 'note', 'calendar'] as const) {
+    for (const id of ['clock', 'focus', 'media', 'stats', 'tasks', 'note', 'calendar'] as const) {
       if (!shown.includes(id)) continue;
       append(id, 0, top, size, phoneHeights[id]);
       top += phoneHeights[id] + gap;
@@ -43,7 +43,7 @@ export function initialLayout(width: number, shown: BuiltInWidgetId[]): WidgetRe
   const columns = hasCalendar && width >= 900 ? 3 : 2;
   const main = width - (columns - 1) * (rail + gap);
   let y = 0;
-  for (const [id, height] of [['clock', 166], ['stats', 322]] as const) {
+  for (const [id, height] of [['clock', 166], ['media', 182], ['stats', 322]] as const) {
     if (!shown.includes(id)) continue;
     append(id, 0, y, rail, height);
     y += height + gap;

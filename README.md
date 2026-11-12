@@ -1,6 +1,6 @@
 # Dashed
 
-A personal Windows dashboard with a clock, tasks, a notepad, a focus timer, an offline calendar and room for your photos.
+A personal Windows dashboard with a clock, tasks, a notepad, a focus timer, an offline calendar, media controls, hardware usage and room for your photos.
 
 ## Development
 
