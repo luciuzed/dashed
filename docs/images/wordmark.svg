@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 175 50">
+  <rect x="1" y="3" width="44" height="44" rx="9" fill="#1e1e1e"/>
+  <path fill="#f6f6f6" d="M12 14h9v9h-9zm0 13h9v9h-9zm13 0h9v9h-9z"/>
+  <path fill="#959595" d="M25 14h9v9h-9z"/>
+  <text x="56" y="36" fill="#20201d" font-family="Segoe UI, sans-serif" font-size="34" font-weight="700" letter-spacing="-1">Dashed</text>
+</svg>
