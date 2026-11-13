@@ -28,6 +28,12 @@
     "shortDescription": "A personal dashboard for Windows",
     "useLocalToolsDir": true,
     "targets": ["msi"],
+    "resources": {
+      "../LICENSE": "LICENSE",
+      "../NOTICE.txt": "NOTICE.txt",
+      "../public/third-party-notices.txt": "third-party-notices.txt",
+      "../public/rust-licenses.txt": "rust-licenses.txt"
+    },
     "icon": ["icons/icon.png", "icons/icon.ico"],
     "windows": {
       "wix": {

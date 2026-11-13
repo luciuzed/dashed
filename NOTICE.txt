@@ -1,0 +1,12 @@
+Dashed
+
+The project license is in LICENSE.
+
+third-party-notices.txt contains the notices for Geist, JetBrains Mono,
+Lucide, Feather, Preact and the Tauri JavaScript API.
+
+rust-licenses.txt lists the Rust packages used to build Dashed for Windows,
+their sources and their license texts. SQLite is bundled with libsqlite3-sys.
+SQLite source code is in the public domain (https://sqlite.org/copyright.html).
+
+In the source tree, both notices files are in public/.

@@ -30,4 +30,4 @@ Build the Windows installer with `npm.cmd run build:release`.
 
 ## License
 
-[Third-party notices](public/third-party-notices.txt)
+[MIT](LICENSE)
