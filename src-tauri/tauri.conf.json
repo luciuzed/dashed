@@ -23,7 +23,20 @@
     }
   },
   "bundle": {
-    "active": false,
-    "icon": ["icons/icon.png", "icons/icon.ico"]
+    "active": true,
+    "publisher": "Dashed",
+    "shortDescription": "A personal dashboard for Windows",
+    "useLocalToolsDir": true,
+    "targets": ["msi"],
+    "icon": ["icons/icon.png", "icons/icon.ico"],
+    "windows": {
+      "wix": {
+        "upgradeCode": "b468b793-27cf-508f-8e36-7ebfdc947118",
+        "bannerPath": "windows/msi-banner.bmp",
+        "dialogImagePath": "windows/msi-dialog.bmp"
+      },
+      "nsis": { "installMode": "currentUser", "installerHooks": "windows/hooks.nsh" },
+      "webviewInstallMode": { "type": "downloadBootstrapper" }
+    }
   }
 }

@@ -26,6 +26,8 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml
 npm.cmd run tauri build -- --debug --no-bundle
 ```
 
+Build the Windows installer with `npm.cmd run build:release`.
+
 ## License
 
 [Third-party notices](public/third-party-notices.txt)
