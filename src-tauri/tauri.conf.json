@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Dashed",
+  "version": "0.1.0",
+  "identifier": "app.dashed.dashboard",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{
+      "label": "main",
+      "title": "Dashed",
+      "width": 1240,
+      "height": 870,
+      "minWidth": 420,
+      "minHeight": 520
+    }],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-src 'none'; object-src 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "publisher": "Dashed",
+    "shortDescription": "A personal dashboard for Windows",
+    "useLocalToolsDir": true,
+    "targets": ["msi"],
+    "icon": ["icons/icon.png", "icons/icon.ico"],
+    "windows": {
+      "wix": {
+        "upgradeCode": "b468b793-27cf-508f-8e36-7ebfdc947118",
+        "bannerPath": "windows/msi-banner.bmp",
+        "dialogImagePath": "windows/msi-dialog.bmp"
+      },
+      "nsis": { "installMode": "currentUser", "installerHooks": "windows/hooks.nsh" },
+      "webviewInstallMode": { "type": "downloadBootstrapper" }
+    }
+  }
+}
