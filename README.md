@@ -6,7 +6,8 @@
 
 <p align="center">
   <a href="../../releases/latest"><img src="https://img.shields.io/badge/Download-Windows_MSI-0078D4?style=flat-square&amp;logo=github&amp;logoColor=white" alt="Download the Windows installer"></a>
-  <a href="#development-and-publishing"><img src="https://img.shields.io/badge/Build-From_source-386BED?style=flat-square" alt="Build Dashed from source"></a>
+  <a href="https://github.com/luciuzed/dashed-mobile"><img src="https://img.shields.io/badge/Mobile-Android%20%26%20iOS-0078D4?style=flat-square&amp;logo=github&amp;logoColor=white" alt="Mobile (Android &amp; iOS)"></a>
+  <a href="#development-and-debug-builds"><img src="https://img.shields.io/badge/Build-From_source-386BED?style=flat-square" alt="Build Dashed from source"></a>
 </p>
 
 <p align="center"><img src="docs/images/image.png" width="1200" alt="Illustration of the Dashed desktop dashboard in dark mode"></p>
@@ -53,19 +54,25 @@ Dashed's Preact interface is bundled with the desktop app and displayed in Windo
 ![Tauri](https://img.shields.io/badge/Tauri-24C8DB?style=for-the-badge&logo=tauri&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
 
-## Development and publishing
+## Development and debug builds
 
 <details>
 <summary><strong>Run locally and test</strong></summary>
 
-Install Node.js 22.18 or later, stable Rust, the MSVC C++ Build Tools with a Windows SDK, and WebView2. [Tauri's Windows prerequisites](https://v2.tauri.app/start/prerequisites/)
+On Windows, install Git, Node.js 22.18 or later, stable Rust, the MSVC C++ Build Tools with a Windows SDK, and WebView2. [Tauri's Windows prerequisites](https://v2.tauri.app/start/prerequisites/#windows)
+
+Clone the repository and run the commands below. If you are working from a fork, use your fork's clone URL.
 
 ```powershell
+git clone https://github.com/luciuzed/dashed.git
+cd dashed
 npm.cmd ci
 npm.cmd run tauri dev
 ```
 
-For the browser preview, run `npm.cmd run dev` and open [localhost:1420](http://127.0.0.1:1420). The preview uses separate browser storage. Windows integrations run in the desktop app.
+For the browser preview, run `npm.cmd run dev` and open `http://127.0.0.1:1420`. The preview uses separate browser storage. Windows integrations run in the desktop app.
+
+Run the frontend and Rust checks from the repository root.
 
 ```powershell
 npm.cmd test
@@ -78,11 +85,15 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml
 </details>
 
 <details>
-<summary><strong>Build and publish a Windows release</strong></summary>
+<summary><strong>Build a Windows debug executable</strong></summary>
 
-Configure Windows signing, then run `npm.cmd run build:release`. Upload the MSI from `src-tauri/target/release/bundle/msi` to GitHub Releases. If `CARGO_TARGET_DIR` is set, look for the installer under that directory. [Tauri Windows signing](https://v2.tauri.app/distribute/sign/windows/)
+For local testing with the frontend bundled into the app, run this from the repository root after `npm.cmd ci`.
 
-For a standalone executable, run `npm.cmd run tauri build -- --no-bundle`. To build an NSIS installer, run `npm.cmd run tauri build -- --bundles nsis`.
+```powershell
+npm.cmd run tauri build -- --debug --no-bundle
+```
+
+Run `src-tauri/target/debug/dashed.exe` directly. If you set `CARGO_TARGET_DIR`, look in its `debug` folder.
 
 </details>
 

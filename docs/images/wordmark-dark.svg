@@ -1,6 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 175 50">
-  <rect x="1" y="3" width="44" height="44" rx="9" fill="#dcdcd1"/>
-  <path fill="#232321" d="M12 14h9v9h-9zm0 13h9v9h-9zm13 0h9v9h-9z"/>
-  <path fill="#77776e" d="M25 14h9v9h-9z"/>
+  <rect x="1" y="3" width="44" height="44" rx="9" fill="#1e1e1e"/>
+  <g fill="#f6f6f6">
+    <rect x="14.85" y="16.85" width="7" height="7" rx=".8"/>
+    <rect x="24.15" y="16.85" width="7" height="7" rx=".8" fill="#959595"/>
+    <rect x="14.85" y="26.15" width="7" height="7" rx=".8"/>
+    <rect x="24.15" y="26.15" width="7" height="7" rx=".8"/>
+  </g>
   <text x="56" y="36" fill="#f0f0eb" font-family="Segoe UI, sans-serif" font-size="34" font-weight="700" letter-spacing="-1">Dashed</text>
 </svg>
